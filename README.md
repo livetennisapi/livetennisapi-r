@@ -56,7 +56,7 @@ finals <- archive_matches(tour = "atp", name = "federer", round = "F", level = "
 head_to_head("djokovic", "nadal")$totals
 ```
 
-Ranking tables are on the Pro plan and up. Elo ratings and per-player records come in through the same function:
+Ranking tables and Elo ratings are on the Ultra plan since 30 December 2026. A Pro subscription that was active when the change took effect keeps these while it runs. Per-player records are on Ultra too, and all come in through the same function:
 
 ```r
 rankings(system = "atp", limit = 100)
@@ -86,7 +86,7 @@ List endpoints return a tibble with nested fields flattened into columns, such a
 | `rankings()` | `GET /rankings` | tibble |
 | `lta_get()` | any endpoint | list |
 
-The free plan opens live and upcoming matches, scores, players, fixtures and tournaments, at 30 requests a minute and 100 a day. Each paid plan adds more, and the [pricing page](https://livetennisapi.com/pricing) lists what each one opens. A call your plan does not cover raises `lta_plan_error`.
+The free plan opens live and upcoming matches, scores, players, fixtures and tournaments, at 30 requests a minute and 100 a day. Each paid plan adds more, and the [pricing page](https://livetennisapi.com/pricing) lists what each one opens. A call your plan does not cover raises `lta_plan_error`. Pro is the Basic data with 10,000 calls a day and 300 a minute.
 
 `lta_get()` calls any endpoint in the [API reference](https://docs.livetennisapi.com/reference.html) that has no wrapper yet.
 
@@ -107,11 +107,13 @@ A failed call raises a condition of class `lta_error`, with a subclass you can c
 | `lta_http_error` | any other failure, such as a 5xx after three tries |
 
 ```r
-tryCatch(rankings(system = "atp"),
-         lta_plan_error = function(e) message("Rankings need the PRO plan"))
+tryCatch(rankings(system = "atp"), lta_plan_error = function(e) {
+  message(conditionMessage(e))  # "... this endpoint needs the ULTRA plan. ..."
+  e$upgrade_tier                # "ULTRA", or NA when the API names none
+})
 ```
 
-Each condition carries `status`, `code` (the API's own error code), `body` and `retry_after`.
+Each condition carries `status`, `code` (the API's own error code), `body` and `retry_after`. An `lta_plan_error` also carries `upgrade_tier`, the plan the API names, or `NA` when it names none.
 
 A call is tried up to three times, each with a 30-second timeout. Dropped connections, timeouts, server errors (5xx) and the per-minute 429 are retried. The client waits what the `Retry-After` header asks for, up to a minute, or backs off briefly when there is no header. The daily-quota 429 and `abuse_throttled` are raised straight away, because neither clears in seconds. The Python and JavaScript clients follow the same policy.
 

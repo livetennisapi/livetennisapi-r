@@ -51,7 +51,7 @@ In the results archive they are tournament start dates.}
 \description{
 \code{search_players()} finds players by name. \code{get_player()} returns one
 player's profile and ranking. \code{player_stats()} returns a player's record,
-with filters for dates, surface and level, and needs a paid plan.
+with filters for dates, surface and level, and needs the Ultra plan.
 }
 \examples{
 \dontshow{if (nzchar(Sys.getenv("LIVETENNISAPI_KEY"))) withAutoprint(\{ # examplesIf}
