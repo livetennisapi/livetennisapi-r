@@ -131,6 +131,15 @@ lta_connection_error <- function(parent) {
   )
 }
 
+# The plan a 403 body names in `upgrade_tier`, trimmed and upper-cased. Only
+# FREE, BASIC, PRO and ULTRA count. Anything else is NA.
+lta_upgrade_tier <- function(body) {
+  tier <- body$upgrade_tier
+  if (!is.character(tier) || length(tier) != 1L || is.na(tier)) return(NA_character_)
+  tier <- toupper(trimws(tier))
+  if (tier %in% c("FREE", "BASIC", "PRO", "ULTRA")) tier else NA_character_
+}
+
 lta_condition <- function(resp) {
   status <- httr2::resp_status(resp)
   body <- tryCatch(httr2::resp_body_json(resp), error = function(e) list())
@@ -138,6 +147,12 @@ lta_condition <- function(resp) {
   code <- if (is.null(body$error)) NA_character_ else as.character(body$error)[1]
   detail <- if (is.null(body$detail)) httr2::resp_status_desc(resp) else as.character(body$detail)[1]
   if (length(detail) == 0L || is.na(detail)) detail <- "request failed"
+  upgrade_tier <- if (status == 403L) lta_upgrade_tier(body) else NA_character_
+  # The message names a plan only when the API named it.
+  if (status == 403L && identical(code, "upgrade_required")) {
+    plan <- if (is.na(upgrade_tier)) "a higher plan" else paste0("the ", upgrade_tier, " plan")
+    detail <- paste0("this endpoint needs ", plan, ". See https://livetennisapi.com/#pricing")
+  }
   # The spec gives 401 to a missing, unknown or disabled key and 403 to a call
   # the plan does not cover, which is how the Python client reads them too.
   subclass <- if (status == 401L) {
@@ -162,7 +177,8 @@ lta_condition <- function(resp) {
       message = paste0("Live Tennis API ", status,
                        if (is.na(code)) "" else paste0(" ", code), ": ", detail),
       call = NULL, status = status, code = code, body = body,
-      retry_after = httr2::resp_header(resp, "Retry-After")
+      retry_after = httr2::resp_header(resp, "Retry-After"),
+      upgrade_tier = upgrade_tier
     )
   )
 }
@@ -182,6 +198,8 @@ lta_condition <- function(resp) {
 #' (anything else, such as a 5xx after the retries). The condition carries
 #' `status`, `code`
 #' (the API's machine-readable error), `body` and `retry_after`.
+#' An `lta_plan_error` also carries `upgrade_tier`, the plan the API names
+#' (such as `"ULTRA"`), or `NA` when it names none.
 #'
 #' A call is tried up to three times, each with a 30-second timeout. Dropped
 #' connections, timeouts, server errors (5xx) and the per-minute 429 are

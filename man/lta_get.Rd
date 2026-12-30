@@ -35,6 +35,8 @@ higher plan), \code{lta_rate_limited} (429, with \code{lta_abuse_throttled} for 
 (anything else, such as a 5xx after the retries). The condition carries
 \code{status}, \code{code}
 (the API's machine-readable error), \code{body} and \code{retry_after}.
+An \code{lta_plan_error} also carries \code{upgrade_tier}, the plan the API names
+(such as \code{"ULTRA"}), or \code{NA} when it names none.
 
 A call is tried up to three times, each with a 30-second timeout. Dropped
 connections, timeouts, server errors (5xx) and the per-minute 429 are

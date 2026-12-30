@@ -94,8 +94,55 @@ test_that("errors raise typed conditions with the API's code", {
     expect_s3_class(err, cs[[3]])
     expect_equal(err$status, cs[[1]])
     expect_equal(err$code, cs[[2]])
-    expect_match(conditionMessage(err), "why")
+    if (cs[[1]] != 403L) expect_match(conditionMessage(err), "why")
   }
+})
+
+test_that("a 403 naming ultra gives a message naming ULTRA", {
+  httr2::local_mocked_responses(function(req) {
+    json_response(list(error = "upgrade_required", upgrade_tier = "ultra"), status = 403L)
+  })
+  err <- tryCatch(with_key(rankings(system = "atp")), lta_plan_error = function(e) e)
+  expect_s3_class(err, "lta_plan_error")
+  expect_equal(err$upgrade_tier, "ULTRA")
+  expect_equal(
+    conditionMessage(err),
+    paste0("Live Tennis API 403 upgrade_required: this endpoint needs the ULTRA plan. ",
+           "See https://livetennisapi.com/#pricing")
+  )
+})
+
+test_that("a 403 naming no plan says a higher plan", {
+  for (body in list(list(error = "upgrade_required", detail = "why"),
+                    list(error = "upgrade_required", upgrade_tier = "platinum"),
+                    list(error = "upgrade_required", upgrade_tier = ""))) {
+    httr2::local_mocked_responses(function(req) json_response(body, status = 403L))
+    err <- tryCatch(with_key(player_stats(3)), lta_plan_error = function(e) e)
+    expect_true(is.na(err$upgrade_tier))
+    expect_equal(
+      conditionMessage(err),
+      paste0("Live Tennis API 403 upgrade_required: this endpoint needs a higher plan. ",
+             "See https://livetennisapi.com/#pricing")
+    )
+  }
+})
+
+test_that("the plan in upgrade_tier is trimmed and read in any case", {
+  expect_equal(lta_upgrade_tier(list(upgrade_tier = " Pro ")), "PRO")
+  expect_equal(lta_upgrade_tier(list(upgrade_tier = "BASIC")), "BASIC")
+  expect_equal(lta_upgrade_tier(list(upgrade_tier = "free")), "FREE")
+  expect_true(is.na(lta_upgrade_tier(list(upgrade_tier = "gold"))))
+  expect_true(is.na(lta_upgrade_tier(list(upgrade_tier = 3))))
+  expect_true(is.na(lta_upgrade_tier(list())))
+})
+
+test_that("another 403 code keeps the API's own detail", {
+  httr2::local_mocked_responses(function(req) {
+    json_response(list(error = "direct_key_required", detail = "why"), status = 403L)
+  })
+  err <- tryCatch(with_key(get_match(1)), lta_plan_error = function(e) e)
+  expect_match(conditionMessage(err), "direct_key_required: why")
+  expect_true(is.na(err$upgrade_tier))
 })
 
 test_that("5xx and the per-minute 429 are transient; the daily cap and abuse block are not", {

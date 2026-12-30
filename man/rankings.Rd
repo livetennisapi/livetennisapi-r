@@ -45,8 +45,8 @@ A tibble, one row per ranking record.
 With no \code{player}, returns the rank-ordered table for one official \code{system}.
 With \code{player}, returns the ranking records those players held at \code{as_of}.
 Elo ratings (\code{system = "elo"} with a \code{tour}) come in four ladders:
-\code{"overall"}, \code{"hard"}, \code{"clay"} and \code{"grass"}. The plan each mode needs is
-on the pricing page, \url{https://livetennisapi.com/pricing}.
+\code{"overall"}, \code{"hard"}, \code{"clay"} and \code{"grass"}. Both modes need the Ultra
+plan. Plans are on the pricing page, \url{https://livetennisapi.com/pricing}.
 }
 \examples{
 \dontshow{if (nzchar(Sys.getenv("LIVETENNISAPI_KEY"))) withAutoprint(\{ # examplesIf}

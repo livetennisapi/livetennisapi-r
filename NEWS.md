@@ -1,3 +1,14 @@
+# livetennisapi 0.2.2
+
+* From 30 December 2026, `rankings()` needs the Ultra plan in both modes, and
+  so does `player_stats()`. A Pro subscription that was active when the
+  change took effect keeps these while it runs. Pro is the Basic data with 10,000 calls a
+  day and 300 a minute.
+* An `lta_plan_error` now carries `upgrade_tier`, the plan the API names in
+  the 403 body, upper-cased. It is `NA` when the API names none.
+* The 403 `upgrade_required` message names a plan only when the API named it.
+  Otherwise it says the endpoint needs a higher plan.
+
 # livetennisapi 0.2.1
 
 * jsonlite moves from Suggests to Imports. httr2 reads every response with

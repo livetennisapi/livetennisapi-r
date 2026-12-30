@@ -105,7 +105,7 @@ list_fixtures <- function(tour = NULL, draw = NULL, limit = NULL, offset = NULL,
 #'
 #' `search_players()` finds players by name. `get_player()` returns one
 #' player's profile and ranking. `player_stats()` returns a player's record,
-#' with filters for dates, surface and level, and needs a paid plan.
+#' with filters for dates, surface and level, and needs the Ultra plan.
 #'
 #' @param search A name or part of one. Leave it out to list ranked players
 #'   first.
@@ -227,8 +227,8 @@ head_to_head <- function(p1, p2, key = NULL) {
 #' With no `player`, returns the rank-ordered table for one official `system`.
 #' With `player`, returns the ranking records those players held at `as_of`.
 #' Elo ratings (`system = "elo"` with a `tour`) come in four ladders:
-#' `"overall"`, `"hard"`, `"clay"` and `"grass"`. The plan each mode needs is
-#' on the pricing page, <https://livetennisapi.com/pricing>.
+#' `"overall"`, `"hard"`, `"clay"` and `"grass"`. Both modes need the Ultra
+#' plan. Plans are on the pricing page, <https://livetennisapi.com/pricing>.
 #'
 #' @param system One or more of `"atp"`, `"wta"`, `"atp_doubles"`,
 #'   `"wta_doubles"`, `"itf_mt"`, `"itf_wt"`, `"itf_jt"`, `"utr"` or `"elo"`.
